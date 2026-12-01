@@ -61,6 +61,9 @@
                     <button onclick="switchTab('dashboard')" id="nav-dash-desktop" class="px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-emerald-100 hover:text-white">
                         <i class="fa-solid fa-chart-pie mr-1.5"></i>สรุปข้อมูล
                     </button>
+                    <button onclick="switchTab('settings')" id="nav-settings-desktop" class="px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-emerald-100 hover:text-white">
+                        <i class="fa-solid fa-gear mr-1.5"></i>ตั้งค่า
+                    </button>
                 </div>
                 <div class="hidden sm:flex items-center space-x-1.5 bg-emerald-950/50 px-3 py-1.5 rounded-xl text-xs text-emerald-200 border border-emerald-600/40" title="เชื่อมต่อฐานข้อมูลกลางเรียบร้อยแล้ว">
                     <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
@@ -143,15 +146,15 @@
                         </div>
                     </div>
 
-                    <!-- 3. สถานีขนถ่ายอ้อย (40 เครน) -->
+                    <!-- 3. สถานีขนถ่ายอ้อย -->
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1.5">
-                            3. สถานีขนถ่ายอ้อย (เลือกจาก 40 เครน) <span class="text-red-500">*</span>
+                            3. สถานีขนถ่ายอ้อย <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <select id="inputCrane" required
                                 class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none appearance-none transition font-medium text-slate-800">
-                                <option value="" disabled selected>-- กรุณาเลือกสถานีขนถ่ายอ้อย (เครน) --</option>
+                                <option value="" disabled selected>-- กรุณาเลือกสถานีขนถ่ายอ้อย --</option>
                             </select>
                             <i class="fa-solid fa-location-dot absolute left-3.5 top-3.5 text-emerald-600"></i>
                             <i class="fa-solid fa-chevron-down absolute right-3.5 top-3.5 text-slate-400 pointer-events-none"></i>
@@ -509,6 +512,60 @@
             </div>
         </section>
 
+        <!-- ==================== PAGE 3: ตั้งค่ารายชื่อสถานี (SETTINGS) ==================== -->
+        <section id="section-settings" class="hidden max-w-3xl mx-auto space-y-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-emerald-50/70 border-b border-slate-100 px-5 py-4 flex items-center justify-between">
+                    <h2 class="font-semibold text-emerald-900 flex items-center text-base sm:text-lg">
+                        <span class="w-2 h-6 bg-emerald-600 rounded-full mr-2.5"></span>
+                        ตั้งค่ารายชื่อสถานีขนถ่ายอ้อย (เครน)
+                    </h2>
+                    <span id="crane-total-badge" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-medium">0 สถานี</span>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 text-xs text-blue-800 flex items-start space-x-2.5">
+                        <i class="fa-solid fa-circle-info text-blue-600 text-base mt-0.5"></i>
+                        <div>
+                            <p class="font-semibold">ซิงค์ข้อมูลอัตโนมัติทุกอุปกรณ์</p>
+                            <p class="mt-0.5 text-blue-700">เมื่อเพิ่ม แก้ไข หรือลบชื่อสถานี ระบบจะบันทึกลง Google Sheet กลางทันที และอัปเดตให้ทุกเครื่องที่เปิดเว็บแอปนี้ใช้งานร่วมกันโดยสมบูรณ์</p>
+                        </div>
+                    </div>
+
+                    <!-- ฟอร์มเพิ่มสถานีใหม่ -->
+                    <form onsubmit="handleAddCrane(event)" class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <input type="text" id="newCraneNameInput" required placeholder="ระบุชื่อสถานีขนถ่ายอ้อยใหม่ เช่น 41.เครนบ้านใหม่"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                            <i class="fa-solid fa-plus-circle absolute left-3.5 top-3 text-emerald-600"></i>
+                        </div>
+                        <button type="submit"
+                            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm shadow-sm transition flex items-center justify-center space-x-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>เพิ่มสถานี</span>
+                        </button>
+                    </form>
+
+                    <!-- ค้นหารายชื่อสถานี -->
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <div class="relative flex-1">
+                            <input type="text" id="searchCraneInput" oninput="renderSettingsCraneList()" placeholder="ค้นหาชื่อสถานี..."
+                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                        <button type="button" onclick="fetchRecords()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition flex items-center whitespace-nowrap">
+                            <i class="fa-solid fa-rotate mr-1.5"></i>ซิงค์ล่าสุด
+                        </button>
+                    </div>
+
+                    <!-- รายการสถานีทั้งหมด -->
+                    <div id="settings-crane-list" class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden max-h-[460px] overflow-y-auto">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Mobile Bottom Navigation Bar -->
@@ -520,6 +577,10 @@
         <button onclick="switchTab('dashboard')" id="nav-dash-mobile" class="flex flex-col items-center py-1 px-4 text-slate-400 font-medium">
             <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i>
             <span class="text-xs">สรุปข้อมูล</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings-mobile" class="flex flex-col items-center py-1 px-4 text-slate-400 font-medium">
+            <i class="fa-solid fa-gear text-lg mb-0.5"></i>
+            <span class="text-xs">ตั้งค่า</span>
         </button>
     </nav>
 
@@ -563,12 +624,54 @@
         </div>
     </div>
 
+    <!-- Modal แก้ไขชื่อสถานี -->
+    <div id="editCraneModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
+            <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                <i class="fa-solid fa-pen-to-square text-amber-500 mr-2"></i>แก้ไขชื่อสถานี
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">ระบบจะอัปเดตชื่อสถานีใน Google Sheet และโฟลเดอร์ Google Drive ให้อัตโนมัติ</p>
+            <input type="hidden" id="editCraneOldName">
+            <div class="mt-4">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อสถานีใหม่</label>
+                <input type="text" id="editCraneNewName" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-5">
+                <button type="button" onclick="closeEditCraneModal()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition text-sm">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="confirmEditCrane()" class="py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl transition text-sm">
+                    บันทึกชื่อใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ยืนยันลบสถานี -->
+    <div id="deleteCraneModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-xl">
+            <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">ยืนยันการลบสถานี?</h3>
+            <p id="deleteCraneConfirmText" class="text-sm text-slate-600 mt-1.5"></p>
+            <div class="grid grid-cols-2 gap-3 mt-5">
+                <button type="button" onclick="closeDeleteCraneModal()" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition text-sm">
+                    ยกเลิก
+                </button>
+                <button type="button" onclick="confirmDeleteCrane()" class="py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition text-sm">
+                    ยืนยันลบสถานี
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // URL ของ Google Apps Script กลาง (ใช้งานร่วมกันทุกอุปกรณ์)
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwrN3IbmSK5qW8KsjsemIzKk91JKunQkCVcGB8Kwk5BlX_L0xr1_rZcTgTJVzxJHRN_/exec';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyysBYdlRs-85zq1VONvKXGQ6SNFVKMZ2n6BCWR4_wsMkTv2r1to4sbWLTxmSfyXwVO/exec';
 
-        // รายชื่อเครนทั้งหมด 40 สถานี
-        const CRANE_LIST = [
+        // รายชื่อเครนเริ่มต้น (จะถูกอัปเดตอัตโนมัติจาก Google Sheet)
+        let CRANE_LIST = [
             "1.หนองหัวฟาน", "2.หินกอง", "3.เครนห้วยต้อน", "4.เครนภูแลนคา",
             "5.เครนสระสี่เหลี่ยม1", "6.เครนหนองบัวแดง", "7.เครนนาเสียว", "8.เครนบ้านเขว้า1",
             "9.เครนทำนบพัฒนา", "10.เครนขามสะแกแสง1", "11.เครนขามสะแกแสง2", "12.เครนวังชมภู",
@@ -586,6 +689,7 @@
         let caneImageBase64 = '';
         let allRecords = [];
         let pendingDeleteRowIndex = null;
+        let pendingDeleteCraneName = null;
 
         // Initialize App
         window.onload = function() {
@@ -596,34 +700,150 @@
             fetchRecords();
         };
 
-        // เติมตัวเลือกเวลาแบบ 24 ชั่วโมง (00-23 น. และ 00-59 นาที)
+        // ==================== ฟังก์ชันจัดการวันที่และเวลา (รูปแบบ ค.ศ. & 24 ชม.) ====================
         function populateTime24Dropdowns() {
             const hourSelect = document.getElementById('inputHour');
             const minSelect = document.getElementById('inputMinute');
+            if (!hourSelect || !minSelect) return;
+
             hourSelect.innerHTML = '';
             minSelect.innerHTML = '';
 
             for (let h = 0; h < 24; h++) {
-                const val = String(h).padStart(2, '0');
+                const hh = String(h).padStart(2, '0');
                 const opt = document.createElement('option');
-                opt.value = val;
-                opt.textContent = `${val} น.`;
+                opt.value = hh;
+                opt.textContent = `${hh} น.`;
                 hourSelect.appendChild(opt);
             }
 
             for (let m = 0; m < 60; m++) {
-                const val = String(m).padStart(2, '0');
+                const mm = String(m).padStart(2, '0');
                 const opt = document.createElement('option');
-                opt.value = val;
-                opt.textContent = `${val} นาที`;
+                opt.value = mm;
+                opt.textContent = `${mm} นาที`;
                 minSelect.appendChild(opt);
             }
         }
 
-        // เติมรายชื่อ 40 เครนลงใน Dropdown ทั้งหน้าฟอร์มและหน้าตัวกรอง
+        function syncTime24Value() {
+            const h = document.getElementById('inputHour').value || '00';
+            const m = document.getElementById('inputMinute').value || '00';
+            const timeStr = `${h}:${m}`;
+            document.getElementById('inputTime').value = timeStr;
+            document.getElementById('displayTime24Badge').textContent = `${timeStr} น.`;
+        }
+
+        function setFormTimeNow() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('inputHour').value = hh;
+            document.getElementById('inputMinute').value = mm;
+            syncTime24Value();
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatPickerToADShort(isoDateStr) {
+            if (!isoDateStr || !isoDateStr.includes('-')) return '';
+            const [yyyy, mm, dd] = isoDateStr.split('-');
+            const yy = yyyy.slice(-2);
+            return `${dd}/${mm}/${yy}`;
+        }
+
+        function formatPickerToBEShort(isoDateStr) {
+            if (!isoDateStr || !isoDateStr.includes('-')) return '';
+            const [yyyy, mm, dd] = isoDateStr.split('-');
+            const beYear = String(Number(yyyy) + 543).slice(-2);
+            return `${dd}/${mm}/${beYear}`;
+        }
+
+        function parseShortDateToISO(shortDateStr) {
+            if (!shortDateStr) return getTodayISO();
+            const parts = String(shortDateStr).trim().split('/');
+            if (parts.length !== 3) return getTodayISO();
+            const dd = parts[0].padStart(2, '0');
+            const mm = parts[1].padStart(2, '0');
+            let yy = Number(parts[2]);
+            let yyyy = yy < 100 ? (yy > 40 ? 2500 + yy - 543 : 2000 + yy) : (yy > 2400 ? yy - 543 : yy);
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function syncFormDateFromPicker() {
+            const pickerVal = document.getElementById('inputDatePicker').value;
+            const adShort = formatPickerToADShort(pickerVal);
+            document.getElementById('inputDate').value = adShort;
+            document.getElementById('displayThaiDateBadge').textContent = adShort ? `ค.ศ. ${adShort}` : '';
+        }
+
+        function setFormDateToday() {
+            document.getElementById('inputDatePicker').value = getTodayISO();
+            syncFormDateFromPicker();
+        }
+
+        function setDefaultDateTime() {
+            setFormDateToday();
+            setFormTimeNow();
+        }
+
+        function setFilterToday(triggerFilter = true) {
+            document.getElementById('filterDatePicker').value = getTodayISO();
+            if (triggerFilter) applyFilters();
+        }
+
+        function clearDateFilter() {
+            document.getElementById('filterDatePicker').value = '';
+            applyFilters();
+        }
+
+        function normalizeSheetDate(rawVal) {
+            if (!rawVal) return '';
+            const str = String(rawVal).trim();
+            if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(str)) {
+                const [d, m, y] = str.split('/');
+                return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y.slice(-2)}`;
+            }
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                const dd = String(parsed.getDate()).padStart(2, '0');
+                const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+                const yy = String(parsed.getFullYear()).slice(-2);
+                return `${dd}/${mm}/${yy}`;
+            }
+            return str;
+        }
+
+        function normalizeSheetTime(rawVal) {
+            if (!rawVal) return '';
+            const str = String(rawVal).trim();
+            if (str.includes('T') && str.includes('Z')) {
+                const parsed = new Date(str);
+                if (!isNaN(parsed.getTime())) {
+                    const hh = String(parsed.getHours()).padStart(2, '0');
+                    const mm = String(parsed.getMinutes()).padStart(2, '0');
+                    return `${hh}:${mm} น.`;
+                }
+            }
+            return str;
+        }
+
+        // เติมรายชื่อสถานี (เครน) ลงใน Dropdown ทั้งหน้าฟอร์ม หน้าตัวกรอง และหน้าตั้งค่า
         function populateCraneDropdowns() {
             const formSelect = document.getElementById('inputCrane');
             const filterSelect = document.getElementById('filterCrane');
+            
+            const currentFormVal = formSelect.value;
+            const currentFilterVal = filterSelect.value || 'ALL';
+
+            formSelect.innerHTML = '<option value="" disabled selected>-- กรุณาเลือกสถานีขนถ่ายอ้อย --</option>';
+            filterSelect.innerHTML = '<option value="ALL">แสดงทุกสถานี</option>';
             
             CRANE_LIST.forEach(crane => {
                 const opt1 = document.createElement('option');
@@ -636,168 +856,18 @@
                 opt2.textContent = crane;
                 filterSelect.appendChild(opt2);
             });
-        }
 
-        // ตั้งค่าวันที่ (dd/mm/yy ค.ศ.) และเวลาปัจจุบันอัตโนมัติ
-        function setDefaultDateTime() {
-            setFormDateToday();
-            setFormTimeNow();
-        }
-
-        // ตั้งค่าเวลาปัจจุบันในรูปแบบ 24 ชั่วโมง
-        function setFormTimeNow() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const min = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('inputHour').value = hh;
-            document.getElementById('inputMinute').value = min;
-            syncTime24Value();
-        }
-
-        // อัปเดตค่าเวลา 24 ชม. ลงช่องซ่อนและป้ายแสดงผล
-        function syncTime24Value() {
-            const hh = document.getElementById('inputHour').value || '00';
-            const min = document.getElementById('inputMinute').value || '00';
-            const timeStr = `${hh}:${min}`;
-            document.getElementById('inputTime').value = timeStr;
-            document.getElementById('displayTime24Badge').textContent = `${timeStr} น.`;
-        }
-
-        // ตั้งค่าปฏิทินหน้าฟอร์มเป็นวันปัจจุบัน (ค.ศ.)
-        function setFormDateToday() {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            document.getElementById('inputDatePicker').value = `${yyyy}-${mm}-${dd}`;
-            syncFormDateFromPicker();
-        }
-
-        // อัปเดตค่า dd/mm/yy (ค.ศ.) จากปฏิทินหน้าฟอร์ม
-        function syncFormDateFromPicker() {
-            const pickerVal = document.getElementById('inputDatePicker').value;
-            const adShortDate = formatPickerToADShort(pickerVal);
-            document.getElementById('inputDate').value = adShortDate;
-            document.getElementById('displayThaiDateBadge').textContent = adShortDate ? `ค.ศ. ${adShortDate}` : '';
-        }
-
-        // ฟังก์ชันจัดรูปแบบวันที่ที่ดึงมาจาก Google Sheet (รองรับทั้งข้อความ dd/mm/yy และ ISO Date Object)
-        function normalizeSheetDate(rawVal) {
-            if (!rawVal) return '';
-            const str = String(rawVal).trim();
-            // กรณี Google Sheet ส่งมาเป็น ISO String (เช่น 2026-11-17T17:00:00.000Z)
-            if (str.includes('T') && !isNaN(Date.parse(str))) {
-                const d = new Date(str);
-                const dd = String(d.getDate()).padStart(2, '0');
-                const mm = String(d.getMonth() + 1).padStart(2, '0');
-                const yy = String(d.getFullYear()).slice(-2);
-                return `${dd}/${mm}/${yy}`;
+            if (currentFormVal && CRANE_LIST.includes(currentFormVal)) {
+                formSelect.value = currentFormVal;
             }
-            // กรณีเป็นรูปแบบ dd/mm/yyyy หรือ dd/mm/yy
-            if (str.includes('/')) {
-                const parts = str.split('/');
-                if (parts.length === 3) {
-                    const dd = parts[0].padStart(2, '0');
-                    const mm = parts[1].padStart(2, '0');
-                    const yy = parts[2].slice(-2).padStart(2, '0');
-                    return `${dd}/${mm}/${yy}`;
-                }
+            if (currentFilterVal === 'ALL' || CRANE_LIST.includes(currentFilterVal)) {
+                filterSelect.value = currentFilterVal;
             }
-            return str;
+
+            renderSettingsCraneList();
         }
 
-        // ฟังก์ชันจัดรูปแบบเวลาที่ดึงมาจาก Google Sheet (รองรับทั้งข้อความและ ISO Date Object)
-        function normalizeSheetTime(rawVal) {
-            if (!rawVal) return '';
-            const str = String(rawVal).trim();
-            if (str.includes('T') && !isNaN(Date.parse(str))) {
-                const d = new Date(str);
-                const hh = String(d.getHours()).padStart(2, '0');
-                const min = String(d.getMinutes()).padStart(2, '0');
-                return `${hh}:${min} น.`;
-            }
-            return str;
-        }
-
-        // แปลงวันที่รูปแบบ dd/mm/yy (รองรับทั้ง ค.ศ. และ พ.ศ. เก่า) กลับเป็น YYYY-MM-DD สำหรับปฏิทิน
-        function parseShortDateToPicker(dateStr) {
-            if (!dateStr || !String(dateStr).includes('/')) return '';
-            const parts = String(dateStr).trim().split('/');
-            if (parts.length !== 3) return '';
-            const dd = parts[0].padStart(2, '0');
-            const mm = parts[1].padStart(2, '0');
-            const yyShort = parseInt(parts[2], 10);
-            // หากเลขปี >= 60 (เช่น 69, 70) ให้แปลงจาก พ.ศ. เป็น ค.ศ. แต่หากน้อยกว่า (เช่น 26, 27) เป็น ค.ศ. 20xx
-            const fullGregorianYear = yyShort >= 60 ? (2500 + yyShort) - 543 : (2000 + yyShort);
-            return `${fullGregorianYear}-${mm}-${dd}`;
-        }
-
-        // แปลงวันที่จากปฏิทิน (YYYY-MM-DD) เป็นรูปแบบ dd/mm/yy (ค.ศ.)
-        function formatPickerToADShort(yyyy_mm_dd) {
-            if (!yyyy_mm_dd) return '';
-            const [yyyy, mm, dd] = yyyy_mm_dd.split('-');
-            const adYearShort = String(yyyy).slice(-2);
-            return `${dd}/${mm}/${adYearShort}`;
-        }
-
-        // แปลงวันที่จากปฏิทิน (YYYY-MM-DD) เป็นรูปแบบ dd/mm/yy (พ.ศ.) เผื่อเทียบข้อมูลเก่า
-        function formatPickerToBEShort(yyyy_mm_dd) {
-            if (!yyyy_mm_dd) return '';
-            const [yyyy, mm, dd] = yyyy_mm_dd.split('-');
-            const beYearShort = String(parseInt(yyyy, 10) + 543).slice(-2);
-            return `${dd}/${mm}/${beYearShort}`;
-        }
-
-        // ตั้งค่าปฏิทินตัวกรองเป็นวันปัจจุบัน
-        function setFilterToday(shouldApply = true) {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            document.getElementById('filterDatePicker').value = `${yyyy}-${mm}-${dd}`;
-            if (shouldApply) applyFilters();
-        }
-
-        // ล้างตัวกรองวันที่ (แสดงทุกวันที่)
-        function clearDateFilter() {
-            document.getElementById('filterDatePicker').value = '';
-            applyFilters();
-        }
-
-        // สลับหน้าจอ (หน้าบันทึก / หน้าสรุปข้อมูล)
-        function switchTab(tab) {
-            const secForm = document.getElementById('section-form');
-            const secDash = document.getElementById('section-dashboard');
-            
-            const navFormDesk = document.getElementById('nav-form-desktop');
-            const navDashDesk = document.getElementById('nav-dash-desktop');
-            const navFormMob = document.getElementById('nav-form-mobile');
-            const navDashMob = document.getElementById('nav-dash-mobile');
-
-            if (tab === 'form') {
-                secForm.classList.remove('hidden');
-                secDash.classList.add('hidden');
-                
-                navFormDesk.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-emerald-800 shadow";
-                navDashDesk.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-emerald-100 hover:text-white";
-                
-                navFormMob.className = "flex flex-col items-center py-1 px-4 text-emerald-700 font-semibold";
-                navDashMob.className = "flex flex-col items-center py-1 px-4 text-slate-400 font-medium";
-            } else {
-                secForm.classList.add('hidden');
-                secDash.classList.remove('hidden');
-                
-                navDashDesk.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-emerald-800 shadow";
-                navFormDesk.className = "px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-emerald-100 hover:text-white";
-                
-                navDashMob.className = "flex flex-col items-center py-1 px-4 text-emerald-700 font-semibold";
-                navFormMob.className = "flex flex-col items-center py-1 px-4 text-slate-400 font-medium";
-
-                fetchRecords();
-            }
-        }
-
-        // บีบอัดรูปภาพก่อนอัปโหลด
+        // ==================== จัดการอัปโหลดและบีบอัดรูปภาพ ====================
         function handleImageUpload(event, type) {
             const file = event.target.files[0];
             if (!file) return;
@@ -807,36 +877,21 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 1024;
-                    const MAX_HEIGHT = 1024;
-                    let width = img.width;
-                    let height = img.height;
+                    const MAX_WIDTH = 1000;
+                    const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
 
-                    if (width > height) {
-                        if (width > MAX_WIDTH) {
-                            height *= MAX_WIDTH / width;
-                            width = MAX_WIDTH;
-                        }
-                    } else {
-                        if (height > MAX_HEIGHT) {
-                            width *= MAX_HEIGHT / height;
-                            height = MAX_HEIGHT;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
                     const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
-                    
+
                     if (type === 'plate') {
                         plateImageBase64 = compressedBase64;
                         document.getElementById('preview-plate').src = compressedBase64;
                         document.getElementById('preview-plate-container').classList.remove('hidden');
                         document.getElementById('placeholder-plate').classList.add('hidden');
-                    } else {
+                    } else if (type === 'cane') {
                         caneImageBase64 = compressedBase64;
                         document.getElementById('preview-cane').src = compressedBase64;
                         document.getElementById('preview-cane-container').classList.remove('hidden');
@@ -848,6 +903,19 @@
             reader.readAsDataURL(file);
         }
 
+        function resetImagePreviews() {
+            plateImageBase64 = '';
+            caneImageBase64 = '';
+            document.getElementById('filePlate').value = '';
+            document.getElementById('fileCane').value = '';
+            document.getElementById('preview-plate').src = '';
+            document.getElementById('preview-cane').src = '';
+            document.getElementById('preview-plate-container').classList.add('hidden');
+            document.getElementById('preview-cane-container').classList.add('hidden');
+            document.getElementById('placeholder-plate').classList.remove('hidden');
+            document.getElementById('placeholder-cane').classList.remove('hidden');
+        }
+
         // บันทึกหรือแก้ไขข้อมูลฟอร์มไปยัง Google Sheet จริง
         async function handleFormSubmit(event) {
             event.preventDefault();
@@ -855,30 +923,34 @@
             const editRowIndex = document.getElementById('editRowIndex').value;
             const isEditMode = editRowIndex !== '';
 
-            // กรณีสร้างใหม่ บังคับต้องมีรูปทั้ง 2 ภาพ
             if (!isEditMode && (!plateImageBase64 || !caneImageBase64)) {
                 showMessage('warning', 'กรุณาแนบรูปภาพให้ครบ', 'กรุณาถ่ายหรือเลือกรูปภาพทะเบียนรถ และภาพคุณภาพอ้อยให้ครบทั้ง 2 ภาพ');
                 return;
             }
 
+            const vehicleRadio = document.querySelector('input[name="vehicleType"]:checked');
+            const caneRadio = document.querySelector('input[name="caneType"]:checked');
+            const contamRadio = document.querySelector('input[name="contaminants"]:checked');
+            const trashRadio = document.querySelector('input[name="trashStatus"]:checked');
+
             const payload = {
                 action: isEditMode ? 'update' : 'create',
                 rowIndex: editRowIndex,
-                date: document.getElementById('inputDate').value.trim(),
+                date: document.getElementById('inputDate').value,
                 time: document.getElementById('inputTime').value,
                 crane: document.getElementById('inputCrane').value,
-                vehicleType: document.querySelector('input[name="vehicleType"]:checked').value,
+                vehicleType: vehicleRadio ? vehicleRadio.value : '',
                 licensePlate: document.getElementById('inputPlate').value.trim().toUpperCase(),
-                caneType: document.querySelector('input[name="caneType"]:checked').value,
-                contaminants: document.querySelector('input[name="contaminants"]:checked').value,
-                trashStatus: document.querySelector('input[name="trashStatus"]:checked').value,
+                caneType: caneRadio ? caneRadio.value : '',
+                contaminants: contamRadio ? contamRadio.value : '',
+                trashStatus: trashRadio ? trashRadio.value : '',
                 plateImage: plateImageBase64,
                 caneImage: caneImageBase64,
                 existingPlateImgUrl: document.getElementById('existingPlateImgUrl').value,
                 existingCaneImgUrl: document.getElementById('existingCaneImgUrl').value
             };
 
-            showLoading(isEditMode ? 'กำลังบันทึกการแก้ไขข้อมูล...' : 'กำลังบันทึกข้อมูลและอัปโหลดรูปภาพลง Drive...');
+            showLoading(isEditMode ? 'กำลังบันทึกการแก้ไขข้อมูล...' : 'กำลังบันทึกข้อมูลและอัปโหลดรูปภาพ...');
 
             try {
                 const response = await fetch(SCRIPT_URL, {
@@ -886,123 +958,92 @@
                     body: JSON.stringify(payload)
                 });
                 const result = await response.json();
-                
                 hideLoading();
+
                 if (result.status === 'success') {
-                    resetForm();
-                    await fetchRecords();
-                    if (isEditMode) {
-                        switchTab('dashboard');
-                        showMessage('success', 'แก้ไขข้อมูลสำเร็จ!', 'อัปเดตข้อมูลใน Google Sheet เรียบร้อยแล้ว');
-                    } else {
-                        showMessage('success', 'บันทึกข้อมูลสำเร็จ!', `บันทึกข้อมูลลง Google Sheet และเก็บรูปในโฟลเดอร์ "${payload.crane}" เรียบร้อยแล้ว`);
-                    }
+                    showMessage('success', isEditMode ? 'แก้ไขข้อมูลสำเร็จ' : 'บันทึกข้อมูลสำเร็จ', result.message || 'บันทึกข้อมูลลง Google Sheet และ Google Drive เรียบร้อยแล้ว');
+                    cancelEditMode();
+                    fetchRecords();
                 } else {
                     showMessage('error', 'เกิดข้อผิดพลาด', result.message || 'ไม่สามารถบันทึกข้อมูลได้');
                 }
             } catch (error) {
                 hideLoading();
-                showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถติดต่อ Google Apps Script ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง');
+                console.error('Submit error:', error);
+                showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถส่งข้อมูลไปยัง Google Sheet ได้ กรุณาตรวจสอบอินเทอร์เน็ต');
             }
         }
 
-        // เปิดโหมดแก้ไขข้อมูล
+        // ==================== โหมดแก้ไขและลบรายการบันทึก ====================
         function startEditRecord(rowIndex) {
-            const record = allRecords.find(r => r.rowIndex === rowIndex);
+            const record = allRecords.find(r => Number(r.rowIndex) === Number(rowIndex));
             if (!record) return;
 
-            // สลับไปหน้าฟอร์ม
-            switchTab('form');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            // ตั้งค่า UI โหมดแก้ไข
             document.getElementById('editRowIndex').value = record.rowIndex;
             document.getElementById('existingPlateImgUrl').value = record.plateImgUrl || '';
             document.getElementById('existingCaneImgUrl').value = record.caneImgUrl || '';
-            
-            document.getElementById('form-header-bar').className = 'bg-amber-50 border-b border-amber-200 px-5 py-4 flex items-center justify-between';
-            document.getElementById('form-title').innerHTML = `<span class="w-2 h-6 bg-amber-500 rounded-full mr-2.5"></span>แก้ไขข้อมูลการตรวจ (${record.licensePlate})`;
+
+            document.getElementById('form-title').innerHTML = `<span class="w-2 h-6 bg-amber-500 rounded-full mr-2.5"></span>แก้ไขข้อมูลการตรวจสอบ (แถวที่ ${record.rowIndex})`;
+            document.getElementById('btnSubmitText').textContent = 'บันทึกการแก้ไขข้อมูล';
             document.getElementById('btnCancelEdit').classList.remove('hidden');
             document.getElementById('btnCancelEditBottom').classList.remove('hidden');
-            document.getElementById('btnSubmitText').textContent = 'บันทึกการแก้ไขข้อมูล';
-            document.getElementById('btnSubmit').className = 'w-full py-3.5 px-6 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center space-x-2 text-base';
             document.getElementById('edit-img-hint').classList.remove('hidden');
 
-            // เติมข้อมูลเดิมลงฟอร์ม
-            const pickerDate = parseShortDateToPicker(record.date);
-            if (pickerDate) {
-                document.getElementById('inputDatePicker').value = pickerDate;
-            }
-            document.getElementById('inputDate').value = record.date;
-            document.getElementById('displayThaiDateBadge').textContent = `ค.ศ. ${record.date}`;
+            // วันที่และเวลา
+            document.getElementById('inputDatePicker').value = parseShortDateToISO(record.date);
+            syncFormDateFromPicker();
 
-            const cleanTime = String(record.time || '00:00').replace(' น.', '').trim();
-            const [hPart, mPart] = cleanTime.split(':');
-            if (hPart && mPart) {
-                document.getElementById('inputHour').value = hPart.padStart(2, '0');
-                document.getElementById('inputMinute').value = mPart.padStart(2, '0');
+            const cleanTime = String(record.time || '').replace('น.', '').trim();
+            if (cleanTime.includes(':')) {
+                const [hh, mm] = cleanTime.split(':');
+                document.getElementById('inputHour').value = hh.padStart(2, '0');
+                document.getElementById('inputMinute').value = mm.padStart(2, '0');
                 syncTime24Value();
             }
 
+            // สถานีและทะเบียนรถ
             document.getElementById('inputCrane').value = record.crane;
             document.getElementById('inputPlate').value = record.licensePlate;
 
-            const vRadio = document.querySelector(`input[name="vehicleType"][value="${record.vehicleType}"]`);
-            if (vRadio) vRadio.checked = true;
+            // Radio buttons
+            document.querySelectorAll('input[name="vehicleType"]').forEach(el => el.checked = (el.value === record.vehicleType));
+            document.querySelectorAll('input[name="caneType"]').forEach(el => el.checked = (el.value === record.caneType));
+            document.querySelectorAll('input[name="contaminants"]').forEach(el => el.checked = (el.value === record.contaminants));
+            document.querySelectorAll('input[name="trashStatus"]').forEach(el => el.checked = (el.value === record.trashStatus));
 
-            const cRadio = document.querySelector(`input[name="caneType"][value="${record.caneType}"]`);
-            if (cRadio) cRadio.checked = true;
+            // แสดงภาพเดิม
+            resetImagePreviews();
+            if (record.plateImgUrl) {
+                document.getElementById('preview-plate').src = getDriveThumbnailUrl(record.plateImgUrl);
+                document.getElementById('preview-plate-container').classList.remove('hidden');
+                document.getElementById('placeholder-plate').classList.add('hidden');
+            }
+            if (record.caneImgUrl) {
+                document.getElementById('preview-cane').src = getDriveThumbnailUrl(record.caneImgUrl);
+                document.getElementById('preview-cane-container').classList.remove('hidden');
+                document.getElementById('placeholder-cane').classList.add('hidden');
+            }
 
-            const contRadio = document.querySelector(`input[name="contaminants"][value="${record.contaminants}"]`);
-            if (contRadio) contRadio.checked = true;
-
-            const tRadio = document.querySelector(`input[name="trashStatus"][value="${record.trashStatus}"]`);
-            if (tRadio) tRadio.checked = true;
-
-            // รีเซ็ตตัวแปรรูปใหม่ (ผู้ใช้เลือกอัปโหลดใหม่ได้ถ้าต้องการ)
-            plateImageBase64 = '';
-            caneImageBase64 = '';
-            document.getElementById('preview-plate-container').classList.add('hidden');
-            document.getElementById('placeholder-plate').classList.remove('hidden');
-            document.getElementById('preview-cane-container').classList.add('hidden');
-            document.getElementById('placeholder-cane').classList.remove('hidden');
+            switchTab('form');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ยกเลิกโหมดแก้ไข
         function cancelEditMode() {
-            resetForm();
-            switchTab('dashboard');
-        }
-
-        // รีเซ็ตฟอร์มกลับสู่โหมดบันทึกใหม่
-        function resetForm() {
-            const currentCrane = document.getElementById('inputCrane').value;
             document.getElementById('inspectionForm').reset();
             document.getElementById('editRowIndex').value = '';
             document.getElementById('existingPlateImgUrl').value = '';
             document.getElementById('existingCaneImgUrl').value = '';
 
-            // คืนค่า UI เป็นโหมดบันทึกใหม่
-            document.getElementById('form-header-bar').className = 'bg-emerald-50/70 border-b border-slate-100 px-5 py-4 flex items-center justify-between';
-            document.getElementById('form-title').innerHTML = '<span class="w-2 h-6 bg-emerald-600 rounded-full mr-2.5"></span>แบบฟอร์มตรวจคุณภาพอ้อย';
+            document.getElementById('form-title').innerHTML = `<span class="w-2 h-6 bg-emerald-600 rounded-full mr-2.5"></span>แบบฟอร์มตรวจคุณภาพอ้อย`;
+            document.getElementById('btnSubmitText').textContent = 'บันทึกข้อมูลการตรวจสอบ';
             document.getElementById('btnCancelEdit').classList.add('hidden');
             document.getElementById('btnCancelEditBottom').classList.add('hidden');
-            document.getElementById('btnSubmitText').textContent = 'บันทึกข้อมูลการตรวจสอบ';
-            document.getElementById('btnSubmit').className = 'w-full py-3.5 px-6 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center space-x-2 text-base';
             document.getElementById('edit-img-hint').classList.add('hidden');
 
-            if (currentCrane) document.getElementById('inputCrane').value = currentCrane;
+            resetImagePreviews();
             setDefaultDateTime();
-            
-            plateImageBase64 = '';
-            caneImageBase64 = '';
-            document.getElementById('preview-plate-container').classList.add('hidden');
-            document.getElementById('placeholder-plate').classList.remove('hidden');
-            document.getElementById('preview-cane-container').classList.add('hidden');
-            document.getElementById('placeholder-cane').classList.remove('hidden');
         }
 
-        // เปิดหน้าต่างยืนยันการลบ
         function promptDeleteRecord(rowIndex, plate, crane) {
             pendingDeleteRowIndex = rowIndex;
             document.getElementById('deleteConfirmText').textContent = `ต้องการลบข้อมูลรถทะเบียน "${plate}" (${crane}) ออกจาก Google Sheet ใช่หรือไม่?`;
@@ -1014,7 +1055,6 @@
             document.getElementById('deleteConfirmModal').classList.add('hidden');
         }
 
-        // ยืนยันลบข้อมูลใน Google Sheet จริง
         async function confirmDeleteRecord() {
             if (!pendingDeleteRowIndex) return;
             const targetRow = pendingDeleteRowIndex;
@@ -1024,19 +1064,16 @@
             try {
                 const response = await fetch(SCRIPT_URL, {
                     method: 'POST',
-                    body: JSON.stringify({
-                        action: 'delete',
-                        rowIndex: targetRow
-                    })
+                    body: JSON.stringify({ action: 'delete', rowIndex: targetRow })
                 });
                 const result = await response.json();
                 hideLoading();
 
                 if (result.status === 'success') {
-                    await fetchRecords();
-                    showMessage('success', 'ลบข้อมูลเรียบร้อย', 'ลบรายการออกจาก Google Sheet เรียบร้อยแล้ว');
+                    showMessage('success', 'ลบข้อมูลสำเร็จ', 'ลบรายการตรวจสอบออกจาก Google Sheet เรียบร้อยแล้ว');
+                    fetchRecords();
                 } else {
-                    showMessage('error', 'ลบข้อมูลไม่สำเร็จ', result.message || 'เกิดข้อผิดพลาดในการลบข้อมูล');
+                    showMessage('error', 'ลบข้อมูลไม่สำเร็จ', result.message || 'ไม่สามารถลบข้อมูลได้');
                 }
             } catch (error) {
                 hideLoading();
@@ -1044,11 +1081,58 @@
             }
         }
 
-        // ดึงข้อมูลจริงจาก Google Sheet มาแสดงหน้า Dashboard
+        // สลับหน้าจอ (หน้าบันทึก / หน้าสรุปข้อมูล / หน้าตั้งค่า)
+        function switchTab(tab) {
+            const secForm = document.getElementById('section-form');
+            const secDash = document.getElementById('section-dashboard');
+            const secSettings = document.getElementById('section-settings');
+            
+            const navFormDesk = document.getElementById('nav-form-desktop');
+            const navDashDesk = document.getElementById('nav-dash-desktop');
+            const navSetDesk = document.getElementById('nav-settings-desktop');
+
+            const navFormMob = document.getElementById('nav-form-mobile');
+            const navDashMob = document.getElementById('nav-dash-mobile');
+            const navSetMob = document.getElementById('nav-settings-mobile');
+
+            const deskInactive = "px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-emerald-100 hover:text-white";
+            const deskActive = "px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-emerald-800 shadow";
+            const mobInactive = "flex flex-col items-center py-1 px-4 text-slate-400 font-medium";
+            const mobActive = "flex flex-col items-center py-1 px-4 text-emerald-700 font-semibold";
+
+            secForm.classList.add('hidden');
+            secDash.classList.add('hidden');
+            secSettings.classList.add('hidden');
+
+            navFormDesk.className = deskInactive;
+            navDashDesk.className = deskInactive;
+            navSetDesk.className = deskInactive;
+
+            navFormMob.className = mobInactive;
+            navDashMob.className = mobInactive;
+            navSetMob.className = mobInactive;
+
+            if (tab === 'form') {
+                secForm.classList.remove('hidden');
+                navFormDesk.className = deskActive;
+                navFormMob.className = mobActive;
+            } else if (tab === 'dashboard') {
+                secDash.classList.remove('hidden');
+                navDashDesk.className = deskActive;
+                navDashMob.className = mobActive;
+                fetchRecords();
+            } else if (tab === 'settings') {
+                secSettings.classList.remove('hidden');
+                navSetDesk.className = deskActive;
+                navSetMob.className = mobActive;
+                fetchRecords();
+            }
+        }
+
+        // ดึงข้อมูลจริงและรายชื่อสถานีล่าสุดจาก Google Sheet
         async function fetchRecords() {
-            showLoading('กำลังดึงข้อมูลล่าสุดจาก Google Sheet...');
+            showLoading('กำลังซิงค์ข้อมูลล่าสุดจาก Google Sheet...');
             try {
-                // เพิ่มพารามิเตอร์ป้องกันเบราว์เซอร์จำค่าแคชเก่า และระบุ redirect: 'follow'
                 const fetchUrl = `${SCRIPT_URL}?action=read&t=${Date.now()}`;
                 const response = await fetch(fetchUrl, {
                     method: 'GET',
@@ -1057,6 +1141,12 @@
                 const result = await response.json();
                 hideLoading();
                 if (result.status === 'success') {
+                    // อัปเดตรายชื่อสถานีล่าสุดจาก Google Sheet ให้ตรงกันทุกอุปกรณ์
+                    if (Array.isArray(result.cranes) && result.cranes.length > 0) {
+                        CRANE_LIST = result.cranes;
+                        populateCraneDropdowns();
+                    }
+
                     // แปลงวันที่และเวลาของทุกแถวให้เป็นรูปแบบมาตรฐาน dd/mm/yy และ HH:mm น.
                     allRecords = (result.data || []).map(row => ({
                         ...row,
@@ -1071,6 +1161,169 @@
                 hideLoading();
                 console.error('Fetch error:', error);
                 showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือสิทธิ์การเข้าถึง Web App');
+            }
+        }
+
+        // ==================== ฟังก์ชันจัดการรายชื่อสถานี (หน้าตั้งค่า) ====================
+        function renderSettingsCraneList() {
+            const container = document.getElementById('settings-crane-list');
+            const badge = document.getElementById('crane-total-badge');
+            const searchInput = document.getElementById('searchCraneInput');
+            if (!container) return;
+
+            const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const filteredCranes = CRANE_LIST.filter(name => name.toLowerCase().includes(keyword));
+
+            if (badge) badge.textContent = `${CRANE_LIST.length} สถานี`;
+            container.innerHTML = '';
+
+            if (filteredCranes.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">ไม่พบรายชื่อสถานีที่ค้นหา</div>`;
+                return;
+            }
+
+            filteredCranes.forEach((craneName, idx) => {
+                const safeName = craneName.replace(/'/g, "\\'");
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition gap-2';
+                rowDiv.innerHTML = `
+                    <div class="flex items-center space-x-3 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+                        <span class="text-sm font-medium text-slate-800 truncate">${craneName}</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5 flex-shrink-0">
+                        <button type="button" onclick="openEditCraneModal('${safeName}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg text-xs font-medium transition" title="แก้ไขชื่อสถานี">
+                            <i class="fa-solid fa-pen"></i><span class="hidden sm:inline ml-1">แก้ไข</span>
+                        </button>
+                        <button type="button" onclick="openDeleteCraneModal('${safeName}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-xs font-medium transition" title="ลบสถานี">
+                            <i class="fa-solid fa-trash-can"></i><span class="hidden sm:inline ml-1">ลบ</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(rowDiv);
+            });
+        }
+
+        // เพิ่มสถานีใหม่
+        async function handleAddCrane(event) {
+            event.preventDefault();
+            const input = document.getElementById('newCraneNameInput');
+            const newName = input.value.trim();
+            if (!newName) return;
+
+            if (CRANE_LIST.includes(newName)) {
+                showMessage('warning', 'ชื่อสถานีซ้ำ', `มีสถานี "${newName}" อยู่ในระบบแล้ว`);
+                return;
+            }
+
+            showLoading('กำลังเพิ่มสถานีลง Google Sheet...');
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'addCrane', name: newName })
+                });
+                const result = await response.json();
+                hideLoading();
+
+                if (result.status === 'success') {
+                    input.value = '';
+                    if (Array.isArray(result.cranes)) {
+                        CRANE_LIST = result.cranes;
+                        populateCraneDropdowns();
+                    }
+                    showMessage('success', 'เพิ่มสถานีสำเร็จ', `เพิ่ม "${newName}" เรียบร้อยแล้ว ข้อมูลจะอัปเดตตรงกันทุกอุปกรณ์`);
+                } else {
+                    showMessage('error', 'เพิ่มสถานีไม่สำเร็จ', result.message || 'เกิดข้อผิดพลาด');
+                }
+            } catch (err) {
+                hideLoading();
+                showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถติดต่อ Google Sheet ได้');
+            }
+        }
+
+        // เปิดหน้าต่างแก้ไขชื่อสถานี
+        function openEditCraneModal(oldName) {
+            document.getElementById('editCraneOldName').value = oldName;
+            document.getElementById('editCraneNewName').value = oldName;
+            document.getElementById('editCraneModal').classList.remove('hidden');
+        }
+
+        function closeEditCraneModal() {
+            document.getElementById('editCraneModal').classList.add('hidden');
+        }
+
+        async function confirmEditCrane() {
+            const oldName = document.getElementById('editCraneOldName').value.trim();
+            const newName = document.getElementById('editCraneNewName').value.trim();
+            if (!newName) return;
+            if (oldName === newName) {
+                closeEditCraneModal();
+                return;
+            }
+
+            closeEditCraneModal();
+            showLoading('กำลังบันทึกการแก้ไขชื่อสถานี...');
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'editCrane', oldName: oldName, newName: newName })
+                });
+                const result = await response.json();
+                hideLoading();
+
+                if (result.status === 'success') {
+                    if (Array.isArray(result.cranes)) {
+                        CRANE_LIST = result.cranes;
+                        populateCraneDropdowns();
+                    }
+                    showMessage('success', 'แก้ไขชื่อสถานีสำเร็จ', `เปลี่ยนเป็น "${newName}" เรียบร้อยแล้ว`);
+                } else {
+                    showMessage('error', 'แก้ไขไม่สำเร็จ', result.message || 'เกิดข้อผิดพลาด');
+                }
+            } catch (err) {
+                hideLoading();
+                showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถติดต่อ Google Sheet ได้');
+            }
+        }
+
+        // เปิดหน้าต่างยืนยันลบสถานี
+        function openDeleteCraneModal(craneName) {
+            pendingDeleteCraneName = craneName;
+            document.getElementById('deleteCraneConfirmText').textContent = `ต้องการลบสถานี "${craneName}" ออกจากรายการเลือกใช่หรือไม่? (ข้อมูลบันทึกเก่าในชีทจะยังคงอยู่)`;
+            document.getElementById('deleteCraneModal').classList.remove('hidden');
+        }
+
+        function closeDeleteCraneModal() {
+            pendingDeleteCraneName = null;
+            document.getElementById('deleteCraneModal').classList.add('hidden');
+        }
+
+        async function confirmDeleteCrane() {
+            if (!pendingDeleteCraneName) return;
+            const targetName = pendingDeleteCraneName;
+            closeDeleteCraneModal();
+            showLoading('กำลังลบสถานีออกจากระบบ...');
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'deleteCrane', name: targetName })
+                });
+                const result = await response.json();
+                hideLoading();
+
+                if (result.status === 'success') {
+                    if (Array.isArray(result.cranes)) {
+                        CRANE_LIST = result.cranes;
+                        populateCraneDropdowns();
+                    }
+                    showMessage('success', 'ลบสถานีสำเร็จ', `ลบ "${targetName}" ออกจากรายการเรียบร้อยแล้ว`);
+                } else {
+                    showMessage('error', 'ลบสถานีไม่สำเร็จ', result.message || 'เกิดข้อผิดพลาด');
+                }
+            } catch (err) {
+                hideLoading();
+                showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถติดต่อ Google Sheet ได้');
             }
         }
 

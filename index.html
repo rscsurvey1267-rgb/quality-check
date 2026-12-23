@@ -891,9 +891,47 @@
         </div>
     </div>
 
+    <!-- Image Viewer / Lightbox Modal (ดูภาพขนาดใหญ่, เปลี่ยนรูป, ดาวน์โหลด) -->
+    <div id="imageViewerModal" class="hidden fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6" onclick="if(event.target === this) closeImageViewer()">
+        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+            <!-- Header -->
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="min-w-0 pr-2">
+                    <h3 id="viewerTitle" class="font-bold text-slate-800 text-sm sm:text-base truncate">ตัวอย่างรูปภาพ</h3>
+                    <p id="viewerSubtitle" class="text-xs text-slate-500 truncate"></p>
+                </div>
+                <button type="button" onclick="closeImageViewer()" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition flex-shrink-0" title="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Image Display -->
+            <div class="bg-slate-900 flex-1 flex items-center justify-center p-2 sm:p-4 overflow-auto min-h-[260px]">
+                <img id="viewerImg" src="" alt="รูปภาพขนาดเต็ม" class="max-w-full max-h-[62vh] object-contain rounded-lg shadow-lg">
+            </div>
+            <!-- Action Buttons -->
+            <div class="p-3 sm:p-4 bg-white border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <input type="file" id="viewerReplaceFile" accept="image/*" capture="environment" class="hidden" onchange="handleViewerReplaceImage(event)">
+                <button type="button" onclick="document.getElementById('viewerReplaceFile').click()"
+                    class="py-2.5 px-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-camera-rotate"></i>
+                    <span>เปลี่ยนรูปภาพ</span>
+                </button>
+                <button type="button" onclick="downloadViewerImage()"
+                    class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center space-x-1.5 shadow-sm">
+                    <i class="fa-solid fa-download"></i>
+                    <span>ดาวน์โหลดรูปภาพ</span>
+                </button>
+                <button type="button" onclick="closeImageViewer()"
+                    class="col-span-2 sm:col-span-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-medium transition">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // URL ของ Google Apps Script กลาง (ใช้งานร่วมกันทุกอุปกรณ์)
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby794YFNYfBPsK450iyMWmBWOsEnnoqnPIO3pAQi1tedjZiL0SXMrcfjFXW0dPFuA0/exec';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyoh-3IQ7DFpE9O6o5a9whhw0MCgY2GUKHYvkupyUcn3dNYqbxXbI4draVCT8ldp2l3/exec';
 
         // รายชื่อเครนเริ่มต้น (จะถูกอัปเดตอัตโนมัติจาก Google Sheet)
         let CRANE_LIST = [
@@ -919,6 +957,7 @@
         let pendingDeleteRowIndex = null;
         let pendingDeleteType = 'inspection';
         let pendingDeleteCraneName = null;
+        let currentViewerContext = null;
 
         // Initialize App
         window.onload = function() {
@@ -1825,16 +1864,16 @@
                 const imgLinks = (item.img1Url || item.img2Url) ? `
                     <div class="flex items-center justify-center gap-2">
                         ${item.img1Url ? `
-                            <a href="${item.img1Url}" target="_blank" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพที่ 1 ขนาดเต็ม">
+                            <button type="button" onclick="openImageViewer('dropped', ${item.rowIndex}, 'img1')" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0 cursor-pointer" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพที่ 1 ขนาดเต็ม">
                                 <img src="${thumb1}" alt="ภาพที่ 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.src='https://placehold.co/160x120/fef3c7/92400e?text=ภาพที่ 1'">
                                 <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[10px] px-1.5 py-0.5 rounded">ภาพที่ 1</span>
-                            </a>
+                            </button>
                         ` : ''}
                         ${item.img2Url ? `
-                            <a href="${item.img2Url}" target="_blank" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพที่ 2 ขนาดเต็ม">
+                            <button type="button" onclick="openImageViewer('dropped', ${item.rowIndex}, 'img2')" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0 cursor-pointer" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพที่ 2 ขนาดเต็ม">
                                 <img src="${thumb2}" alt="ภาพที่ 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.src='https://placehold.co/160x120/fef3c7/92400e?text=ภาพที่ 2'">
                                 <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[10px] px-1.5 py-0.5 rounded">ภาพที่ 2</span>
-                            </a>
+                            </button>
                         ` : ''}
                     </div>
                 ` : `<span class="text-xs text-slate-400">ไม่มีภาพ</span>`;
@@ -1950,16 +1989,16 @@
                 const imgLinks = (item.plateImgUrl || item.caneImgUrl) ? `
                     <div class="flex items-center justify-center gap-2">
                         ${item.plateImgUrl ? `
-                            <a href="${item.plateImgUrl}" target="_blank" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพทะเบียนรถขนาดเต็ม">
+                            <button type="button" onclick="openImageViewer('inspection', ${item.rowIndex}, 'plate')" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0 cursor-pointer" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพทะเบียนรถขนาดเต็ม">
                                 <img src="${plateThumb}" alt="ภาพทะเบียนรถ" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.src='https://placehold.co/160x120/e2e8f0/475569?text=ทะเบียนรถ'">
                                 <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[10px] px-1.5 py-0.5 rounded">ทะเบียน</span>
-                            </a>
+                            </button>
                         ` : ''}
                         ${item.caneImgUrl ? `
-                            <a href="${item.caneImgUrl}" target="_blank" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพอ้อยขนาดเต็ม">
+                            <button type="button" onclick="openImageViewer('inspection', ${item.rowIndex}, 'cane')" class="group relative block rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0 cursor-pointer" style="width: 4cm; height: 3cm;" title="คลิกเพื่อดูภาพอ้อยขนาดเต็ม">
                                 <img src="${caneThumb}" alt="ภาพอ้อย" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" onerror="this.src='https://placehold.co/160x120/e2e8f0/475569?text=ภาพอ้อย'">
                                 <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[10px] px-1.5 py-0.5 rounded">ภาพอ้อย</span>
-                            </a>
+                            </button>
                         ` : ''}
                     </div>
                 ` : `<span class="text-xs text-slate-400">ไม่มีภาพ</span>`;
@@ -2037,6 +2076,142 @@
         }
 
         // UI Modals & Helpers
+        function getDriveDownloadUrl(url) {
+            if (!url) return '';
+            const str = String(url).trim();
+            const match = str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+            }
+            return str;
+        }
+
+        function openImageViewer(type, rowIndex, slot) {
+            const list = type === 'dropped' ? allDroppedRecords : allRecords;
+            const record = list.find(r => Number(r.rowIndex) === Number(rowIndex));
+            if (!record) return;
+
+            let imgUrl = '';
+            let title = '';
+            let subtitle = `${record.crane} • ${record.date} ${record.time}`;
+
+            if (type === 'inspection') {
+                if (slot === 'plate') {
+                    imgUrl = record.plateImgUrl;
+                    title = `ภาพทะเบียนรถ: ${record.licensePlate}`;
+                } else {
+                    imgUrl = record.caneImgUrl;
+                    title = `ภาพคุณภาพอ้อย: ${record.licensePlate}`;
+                }
+            } else {
+                imgUrl = slot === 'img1' ? record.img1Url : record.img2Url;
+                title = slot === 'img1' ? 'ภาพอ้อยตกหล่น (ภาพที่ 1)' : 'ภาพอ้อยตกหล่น (ภาพที่ 2)';
+            }
+
+            currentViewerContext = { type, rowIndex, slot, imgUrl, title, record };
+
+            document.getElementById('viewerTitle').textContent = title;
+            document.getElementById('viewerSubtitle').textContent = subtitle;
+            document.getElementById('viewerImg').src = getDriveThumbnailUrl(imgUrl).replace('sz=w400', 'sz=w1600');
+            document.getElementById('viewerReplaceFile').value = '';
+            document.getElementById('imageViewerModal').classList.remove('hidden');
+        }
+
+        function closeImageViewer() {
+            document.getElementById('imageViewerModal').classList.add('hidden');
+            currentViewerContext = null;
+        }
+
+        function downloadViewerImage() {
+            if (!currentViewerContext || !currentViewerContext.imgUrl) return;
+            const downloadUrl = getDriveDownloadUrl(currentViewerContext.imgUrl);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.download = `${currentViewerContext.title}.jpg`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function handleViewerReplaceImage(event) {
+            const file = event.target.files[0];
+            if (!file || !currentViewerContext) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = async function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 1000;
+                    const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+
+                    const { type, rowIndex, slot, record } = currentViewerContext;
+                    showLoading('กำลังอัปโหลดและเปลี่ยนรูปภาพใหม่...');
+
+                    try {
+                        let payload;
+                        if (type === 'inspection') {
+                            payload = {
+                                action: 'update',
+                                rowIndex: rowIndex,
+                                date: record.date,
+                                time: String(record.time || '').replace('น.', '').trim(),
+                                crane: record.crane,
+                                vehicleType: record.vehicleType,
+                                licensePlate: record.licensePlate,
+                                caneType: record.caneType,
+                                contaminants: record.contaminants,
+                                trashStatus: record.trashStatus,
+                                plateImage: slot === 'plate' ? compressedBase64 : '',
+                                caneImage: slot === 'cane' ? compressedBase64 : '',
+                                existingPlateImgUrl: record.plateImgUrl || '',
+                                existingCaneImgUrl: record.caneImgUrl || ''
+                            };
+                        } else {
+                            payload = {
+                                action: 'updateDroppedImage',
+                                rowIndex: rowIndex,
+                                date: record.date,
+                                crane: record.crane,
+                                slot: slot,
+                                imageBase64: compressedBase64
+                            };
+                        }
+
+                        const response = await fetch(SCRIPT_URL, {
+                            method: 'POST',
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await response.json();
+                        hideLoading();
+
+                        if (result.status === 'success') {
+                            document.getElementById('viewerImg').src = compressedBase64;
+                            showMessage('success', 'เปลี่ยนรูปภาพสำเร็จ', 'อัปโหลดรูปภาพใหม่ลง Google Drive และอัปเดตข้อมูลเรียบร้อยแล้ว');
+                            closeImageViewer();
+                            fetchRecords();
+                        } else {
+                            showMessage('error', 'เปลี่ยนรูปภาพไม่สำเร็จ', result.message || 'เกิดข้อผิดพลาด');
+                        }
+                    } catch (err) {
+                        hideLoading();
+                        console.error('Replace image error:', err);
+                        showMessage('error', 'การเชื่อมต่อขัดข้อง', 'ไม่สามารถอัปโหลดรูปภาพใหม่ได้');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
         function showLoading(text) {
             document.getElementById('loadingText').textContent = text;
             document.getElementById('loadingOverlay').classList.remove('hidden');
